@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>আজকের কাজ</title>
+<style>
+body {
+  font-family: Arial, sans-serif;
+  background: #f4f4f4;
+  padding: 15px;
+}
+h1 {
+  text-align: center;
+  color: #2e8b57;
+}
+textarea {
+  width: 100%;
+  height: 150px;
+  padding: 10px;
+  font-size: 16px;
+  margin-bottom: 10px;
+}
+button {
+  width: 100%;
+  padding: 15px;
+  font-size: 18px;
+  margin-bottom: 15px;
+  background: #2e8b57;
+  color: white;
+  border: none;
+  border-radius: 8px;
+}
+.card {
+  background: white;
+  padding: 12px;
+  margin-top: 12px;
+  border-radius: 10px;
+}
+.stanza {
+  border-left: 6px solid #2e8b57;
+}
+</style>
+</head>
+<body>
+
+<h1>🧹 আজকের কাজ</h1>
+
+<textarea id="inputText" placeholder="এখানে DoorKeeper ফাইলের লেখা পেস্ট করুন"></textarea>
+<button onclick="processaTesto()">📥 কাজ দেখাও</button>
+
+<div id="info"></div>
+<div id="stanze"></div>
+
+<script>
+function processaTesto() {
+  const testo = document.getElementById("inputText").value;
+  document.getElementById("info").innerHTML = "";
+  document.getElementById("stanze").innerHTML = "";
+
+  // VIA / ZONA
+  const viaMatch = testo.match(/Via\s+[\w\s,]+/i);
+  const via = viaMatch ? viaMatch[0] : "—";
+
+  document.getElementById("info").innerHTML = `
+    <div class="card">
+      📍 <b>ঠিকানা:</b> ${via}<br>
+      🔔 <b>DoorKeeper খুলে টাইম ক্লক করতে ভুলবেন না</b>
+    </div>
+  `;
+
+  // ORARIO INIZIO (per promemoria)
+  const startMatch = testo.match(/Start:\s*(\d{2}:\d{2})/i);
+  const orarioInizio = startMatch ? startMatch[1] : null;
+  if (orarioInizio) promemoriaTimbro(orarioInizio);
+
+  // STANZE
+  const blocchi = testo.split(/\n\s*\n/);
+
+  blocchi.forEach(b => {
+    const nome = b.match(/Room:\s*(.+)/i);
+    const tempo = b.match(/Time:\s*(\d+)/i);
+    const codice = b.match(/Door code:\s*(\d+)/i);
+    const start = b.match(/Start:\s*(\d{2}:\d{2})/i);
+    const end = b.match(/End:\s*(\d{2}:\d{2})/i);
+
+    if (nome && tempo) {
+      document.getElementById("stanze").innerHTML += `
+        <div class="card stanza">
+          🛏️ <b>${nome[1]}</b><br>
+          ⏱️ ${tempo[1]} মিনিট<br>
+          🕘 ${start ? start[1] : ""} – ${end ? end[1] : ""}<br>
+          🚪 কোড: ${codice ? codice[1] : "—"}
+        </div>
+      `;
+    }
+  });
+}
+
+// PROMEMORIA TIMBRO DoorKeeper
+function promemoriaTimbro(orario) {
+  const [h, m] = orario.split(":");
+  const now = new Date();
+  const start = new Date();
+  start.setHours(h, m, 0);
+
+  const diff = start - now;
+  if (diff > 0) {
+    setTimeout(() => {
+      alert("🔔 DoorKeeper খুলে টাইম ক্লক করুন");
+    }, diff);
+  }
+}
+</script>
+
+</body>
+</html>
